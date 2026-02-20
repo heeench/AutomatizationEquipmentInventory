@@ -2,11 +2,8 @@ from db.session import SessionLocal
 from db.init_db import init_db
 from excel.importer import ExcelImporter
 
-
 if __name__ == "__main__":
-    # Гарантируем, что таблицы существуют перед импортом
     init_db()
-
     session = SessionLocal()
 
     importer = ExcelImporter(
@@ -16,8 +13,11 @@ if __name__ == "__main__":
 
     importer.import_cartridges()
     importer.import_warehouses()
-    importer.import_initial_stock()
+
+    # Новый универсальный импорт складов:
+    # - старый формат -> INIT
+    # - новый шаблон -> IN по датам/годам (+ опционально INIT из Остатка)
+    importer.import_stock_template(import_init_from_balance=False)
+
     importer.import_expenses()
-
     session.close()
-

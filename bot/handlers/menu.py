@@ -23,16 +23,19 @@ from bot.states.cartridge_states import (
 )
 from bot.states.operation_states import OperationStates
 
-
 async def cmd_start(message: types.Message):
     user_id = message.from_user.id if message.from_user else None
     user_name = message.from_user.username if message.from_user else None
+
     if not user_id or not is_admin(user_id):
         await message.answer("⛔ У вас нет доступа к боту.")
         return
 
+    # если username пустой, сделаем запасной вариант
+    display_name = user_name or (message.from_user.first_name if message.from_user else None) or "друг"
+
     await message.answer(
-        "Привет", user_name,"! Выберите действие:",
+        f"Привет, {display_name}! Выберите действие:",
         reply_markup=main_menu_keyboard()
     )
 
@@ -213,8 +216,8 @@ async def handle_menu(message: types.Message, state: FSMContext):
         return
 
     # ================== Импорт ==================
-    if text == "📥 Импорт начальных данных":
-        await import_service.run_import(message)
+    if message.text == "📥 Импорт начальных данных":
+        await import_service.start_import(message, state)  # state должен быть в сигнатуре handle_menu
         return
 
     # ================== Fallback ==================

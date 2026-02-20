@@ -9,6 +9,8 @@ from bot.config import BOT_TOKEN
 from bot.handlers import menu
 from bot.services import cartridge_service
 from bot.states.cartridge_states import AddCartridge
+from bot.services import import_service
+from bot.states.import_states import ImportStates
 
 
 async def main():
@@ -21,6 +23,8 @@ async def main():
 
     # --- Команда /start ---
     dp.message.register(menu.cmd_start, CommandStart())
+
+    dp.message.register(import_service.process_import_file, ImportStates.waiting_for_file)
 
     # --- FSM: добавление картриджа ---
     dp.message.register(
@@ -78,7 +82,9 @@ async def main():
     )
 
     # --- Главное меню ---
-    dp.message.register(menu.handle_menu, F.text)
+    from bot.services.operation_service import CANCEL_TEXT
+
+    dp.message.register(menu.handle_menu, F.text & (F.text != CANCEL_TEXT))
 
     # 🚀 Запуск бота
     await dp.start_polling(bot)

@@ -69,26 +69,3 @@ class CartridgePrinter(Base):
 
     cartridge = relationship("Cartridge", back_populates="compatible_printers")
 
-from sqlalchemy import UniqueConstraint
-
-class WarehouseStock(Base):
-    __tablename__ = "warehouse_stocks"
-
-    id = Column(Integer, primary_key=True)
-
-    warehouse_id = Column(
-        Integer, ForeignKey("warehouses.id"), nullable=False
-    )
-    cartridge_id = Column(
-        Integer, ForeignKey("cartridges.id"), nullable=False
-    )
-
-    quantity = Column(Integer, nullable=False, default=0)
-
-    __table_args__ = (
-        UniqueConstraint("warehouse_id", "cartridge_id"),
-    )
-
-    warehouse = relationship("Warehouse")
-    cartridge = relationship("Cartridge")
-
